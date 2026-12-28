@@ -28,6 +28,7 @@ def claims(conn, model, account="A"):
     ("Test", 'Cy Moss: "we need 5 seats"', "B"),           # a contact decides it
     ("Test", 'Cy Moss met Ana Lee', None),                 # contacts of both
     ("Tes", "hi", None),
+    ("Test Bak", "hi", None),
 ])  # fmt: skip
 def test_messages_are_linked_to_the_right_account(add, hint, text, account):
     assert add("M", text, hint=hint, source="chat")["account_id"] == account
@@ -50,6 +51,7 @@ def test_search_never_shows_another_account(conn, add):
     add("M1", "We need 90 seats")
     add("M2", "We need 12 seats", hint="cy.moss@testboats.example")
     add("M3", "They need 7 seats", hint="Test", source="chat")
+    assert texts(conn, ["seat"], account="B") == ["We need 12 seats"]  # now it can be found
     assert texts(conn, ["seat"]) == ["We need 90 seats"]
     assert texts(conn, [], ["We need seats"]) == ["We need 90 seats"]
     assert texts(conn, ["' OR 1=1 --", '"', ""]) == []
@@ -168,6 +170,12 @@ def test_a_model_that_is_down_is_not_missing_evidence(conn):
 
     states = {c["state"] for c in claims(conn, Down())["claims"].values()}
     assert states == {"failed"}
+
+
+def test_a_stopped_deal_is_an_answer_and_not_outdated(conn, add):
+    add("M1", "The project is frozen until May.")
+    model = Script("forecast", ("frozen", "omitted", {"over": True}), words=["project"])
+    assert claims(conn, model)["claims"]["forecast"]["value"] == "omitted"
 
 
 def test_the_model_reads_what_was_said_and_the_brief_shows_who_said_it(conn, add):

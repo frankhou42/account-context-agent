@@ -100,6 +100,15 @@ def test_a_second_brief_replaces_or_keeps_the_proposal(conn, add, proposed):
         crm.decide(conn, proposed, "Ana", True)
 
 
+def test_a_model_that_fails_does_not_remove_a_proposal(conn, proposed):
+    b = brief.write(conn, Script("seats", junk={}), "A")
+    conn.execute("UPDATE briefs SET claims = jsonb_set(claims, '{seats,state}', '\"failed\"')"
+                 " WHERE id = %s", (b,))  # fmt: skip
+    assert crm.propose(conn, b) == 0
+    crm.decide(conn, proposed, "Ana", True)
+    assert value(conn) == "90"
+
+
 def test_a_fact_that_the_crm_has_already_is_not_proposed(conn, add):
     add("M1", "We need 50 seats")
     assert again(conn, "50 seats", "50") == 0
