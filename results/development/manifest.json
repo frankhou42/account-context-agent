@@ -1,0 +1,17 @@
+{
+  "started": "2026-12-28T10:09:33+00:00",
+  "split": "dev",
+  "accounts": 6,
+  "repeats": 1,
+  "commit": "c71bdf413575a1d7f64645de788b3a4ab9f3126f",
+  "uncommitted_changes": false,
+  "command": "python scripts/compare.py --split dev --out results/development",
+  "model": "gemma3:4b",
+  "model_digest": "a2af6cc3eb7fa8be8504abaf9b04e88f17a119ec3f04a3addf55f92841195f5a",
+  "ollama": "0.40.21",
+  "messages_linked_right": 482,
+  "messages": 482,
+  "machine": "Darwin arm64",
+  "python": "3.13.5",
+  "finished": "2026-12-28T10:26:22+00:00"
+}

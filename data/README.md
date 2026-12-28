@@ -8,6 +8,7 @@ Everything here is invented: 18 accounts, their CRM records, 36 contacts and abo
 | `contacts.jsonl` | people and their mail addresses |
 | `messages.jsonl` | the messages; chat has only a company name, sometimes only half of it |
 | `answers.jsonl` | for each of 8 topics: the current value, older values, and the messages that say so |
+| `demo_briefs.jsonl` | what the agent wrote about the 6 development accounts (from `results/development/raw.jsonl`), so that the demo works without a model |
 | `links.json` | which account each message is really about, or null if nothing says so |
 
 Hard cases: values that change later, topics that nobody mentions, two people who contradict each other on the same day, messages exported twice, guesses and remarks about other customers, and three pairs of companies that share a first name.
