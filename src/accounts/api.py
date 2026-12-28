@@ -92,7 +92,7 @@ def create_app(database_url: str | None = None, model=None) -> FastAPI:
 
     @app.post("/api/accounts/{account_id}/brief")
     def write_brief(account_id: str):
-        """Takes about half a minute with a local model."""
+        """Takes two to three minutes with a local model."""
         with app.state.pool.connection() as conn:
             if not conn.execute("SELECT 1 FROM accounts WHERE id = %s", (account_id,)).fetchone():
                 raise crm.Unknown(f"there is no account {account_id}")

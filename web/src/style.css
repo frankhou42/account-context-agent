@@ -36,7 +36,7 @@ main { padding: 24px; max-width: 1000px; }
 .change dt { color: var(--quiet); font-size: 0.875rem; }
 .change dd { margin: 0; font-size: 1.1rem; }
 .source { display: block; color: var(--quiet); font-size: 0.875rem; overflow-wrap: anywhere; }
-.source q { display: block; color: var(--ink); font-style: italic; }
+.source q { display: block; color: var(--ink); font-style: italic; quotes: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 button, input, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--quiet); border-radius: 6px; padding: 6px 14px; min-height: 36px; }
 button { cursor: pointer; }

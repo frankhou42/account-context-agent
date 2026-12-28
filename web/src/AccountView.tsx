@@ -77,7 +77,7 @@ export function AccountView({ id, by, onChange }: Props) {
           </tbody>
         </table>
       ) : (
-        <p>No brief yet. Writing one takes about half a minute with a local model.</p>
+        <p>No brief yet. Writing one takes two to three minutes with a local model.</p>
       )}
 
       <details>

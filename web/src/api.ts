@@ -60,7 +60,7 @@ export interface Unlinked {
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   let r: Response
   try {
-    r = await fetch(url, { ...init, signal: AbortSignal.timeout(180_000) })
+    r = await fetch(url, { ...init, signal: AbortSignal.timeout(600_000) })
   } catch {
     throw new Error('The server can’t be reached.')
   }
