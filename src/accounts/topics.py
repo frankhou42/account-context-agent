@@ -20,11 +20,17 @@ LABELS = {
     "region": "Data region", "forecast": "Forecast",
 }  # fmt: skip
 FORECASTS = ("best case", "commit", "omitted")
-# A name has capital letters and no digits. A person has a first and a last name.
-NAME = {"decision_maker": r"[^\W\d_a-z][^\d]*( [^\W\d_a-z][^\d ]*)+",
-        "competitor": r"[^\W\d_a-z][^\d]*"}  # fmt: skip
+# Every word of a name starts with a capital letter, except such as "van" and "de".
+# A person has a first and a last name.
+WORD = r"[^\W\d_a-z][^\s\d,]*"
+NAME = {"decision_maker": rf"{WORD}(?: (?:{WORD}|de|da|di|del|der|den|la|van|von|bin|al))* {WORD}",
+        "competitor": rf"{WORD}(?: (?:{WORD}|of|and|for|the))*"}  # fmt: skip
 MONTHS = ("january february march april may june july august september october november"
           " december").split()  # fmt: skip
+
+
+NO_ANSWER = ("none", "null", "unknown", "n/a", "not specified", "unspecified", "not mentioned",
+             "not stated", "no evidence", "nobody", "nothing")  # fmt: skip
 
 
 def parse(topic: str, text, said: date | None = None) -> str | None:
@@ -39,11 +45,14 @@ def parse(topic: str, text, said: date | None = None) -> str | None:
     if topic == "forecast":
         return text.lower() if text.lower() in FORECASTS else None
     text = re.sub(r"^the ", "", text.strip(" .\"'"), flags=re.I)
-    if not text or len(text) > 60 or text.lower() in ("none", "null", "unknown", "n/a"):
+    if not text or len(text) > 60 or text.lower() in NO_ANSWER:
         return None
     if topic in ("decision_maker", "competitor") and not re.fullmatch(NAME[topic], text):
         return None
-    return text.lower() if topic == "blocker" else text
+    if topic == "blocker":
+        # The name of a thing, not the sentence about it.
+        return text.lower() if len(text.split()) <= 5 else None
+    return text
 
 
 def _date(text: str, said: date | None) -> str | None:

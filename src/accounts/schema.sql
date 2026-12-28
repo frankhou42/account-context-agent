@@ -16,10 +16,15 @@ CREATE TABLE IF NOT EXISTS messages (
     account_id text REFERENCES accounts,       -- NULL: nothing says which company it is
     contact text REFERENCES contacts,
     link_reason text NOT NULL,
-    same_as text REFERENCES messages,          -- the same message under another ID
-    words tsvector GENERATED ALWAYS AS (to_tsvector('english', text)) STORED
+    same_as text REFERENCES messages           -- the same message under another ID
 );
-CREATE INDEX IF NOT EXISTS messages_words ON messages USING gin (words);
+-- What the search looks through. Filled at the first search after a message came.
+CREATE TABLE IF NOT EXISTS sentences (
+    message_id text NOT NULL REFERENCES messages, place int NOT NULL,
+    text text NOT NULL, vector real[] NOT NULL,
+    words tsvector GENERATED ALWAYS AS (to_tsvector('english', text)) STORED,
+    PRIMARY KEY (message_id, place)
+);
 CREATE TABLE IF NOT EXISTS briefs (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     account_id text NOT NULL REFERENCES accounts,

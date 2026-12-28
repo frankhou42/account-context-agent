@@ -23,7 +23,7 @@ def audit(conn):
 def proposed(conn, add):
     """An update from 50 to 90 seats that waits for a person. Returns its ID."""
     add("M1", "We need 90 seats")
-    b = brief.write(conn, Script("seats", ("M1", "We need 90 seats", "90")), "A")
+    b = brief.write(conn, Script("seats", ("We need 90 seats", "90")), "A")
     assert crm.propose(conn, b) == 1
     return conn.execute("SELECT id FROM updates").fetchone()["id"]
 
@@ -68,10 +68,10 @@ def test_a_rejected_update_is_never_written_or_proposed_again(conn, add, propose
     crm.decide(conn, proposed, "Ana", False)
     with pytest.raises(Refusal):
         crm.decide(conn, proposed, "Ana", True)
-    assert again(conn, "M1", "We need 90 seats", "90") == 0
+    assert again(conn, "We need 90 seats", "90") == 0
     assert value(conn) == "50" and audit(conn) == []
     add("M2", "Yes, 90 seats it is.", date="2026-11-01")  # new evidence is a new question
-    assert again(conn, "M2", "90 seats", "90") == 1
+    assert again(conn, "90 seats", "90") == 1
 
 
 def test_an_edited_value_is_checked_and_recorded(conn, proposed):
@@ -93,16 +93,16 @@ def test_an_outdated_proposal_does_not_overwrite_a_newer_value(conn, proposed):
 
 
 def test_a_second_brief_replaces_or_keeps_the_proposal(conn, add, proposed):
-    assert again(conn, "M1", "We need 90 seats", "90") == 0
+    assert again(conn, "We need 90 seats", "90") == 0
     add("M2", "Now 120 seats", date="2026-11-01")
-    assert again(conn, "M2", "Now 120 seats", "120") == 1
+    assert again(conn, "Now 120 seats", "120") == 1
     with pytest.raises(Refusal, match="replaced"):
         crm.decide(conn, proposed, "Ana", True)
 
 
 def test_a_fact_that_the_crm_has_already_is_not_proposed(conn, add):
     add("M1", "We need 50 seats")
-    assert again(conn, "M1", "50 seats", "50") == 0
+    assert again(conn, "50 seats", "50") == 0
 
 
 def test_decisions_need_a_name_and_an_update(conn, proposed):
@@ -122,7 +122,7 @@ def test_the_audit_can_not_be_changed(conn, proposed):
 def test_over_http(url, conn, add):
     """Messages in, a brief with its source, one approved update written once."""
     add("M1", "We need 90 seats <script>alert(1)</script>")
-    model = Script("seats", ("M1", "We need 90 seats", "90"))
+    model = Script("seats", ("We need 90 seats", "90"))
     with TestClient(create_app(url, model)) as web:
         assert web.post("/api/accounts/A/brief").json()["proposed"] == 1
         page = web.get("/api/accounts/A")

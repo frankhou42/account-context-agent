@@ -134,7 +134,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--split", choices=["dev", "heldout"], default="heldout")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--repeats", type=int, default=2)
+    p.add_argument("--repeats", type=int, default=1)
     a = p.parse_args()
     if a.split == "dev" and a.out.resolve() == ROOT / "results":
         sys.exit("results/ is for the held-out accounts")

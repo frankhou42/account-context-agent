@@ -53,7 +53,7 @@ ul.plain p { margin: 2px 0; overflow-wrap: anywhere; }
 .heading { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 28px; }
 .heading h3 { margin: 0; }
 details { margin-top: 20px; }
-summary { cursor: pointer; font-weight: 600; }
+summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 pre { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); padding: 12px; border-radius: 6px; }
 code { overflow-wrap: anywhere; font-size: 0.85rem; }
 @media (max-width: 760px) {

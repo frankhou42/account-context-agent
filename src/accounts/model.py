@@ -14,6 +14,7 @@ class ModelError(Exception):
 @dataclass
 class Ollama:
     name: str = os.environ.get("ACCOUNTS_MODEL", "gemma3:4b")
+    embedder: str = os.environ.get("ACCOUNTS_EMBEDDER", "nomic-embed-text")
     url: str = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
     timeout: float = 180
     calls: list[dict] = field(default_factory=list)
@@ -39,4 +40,17 @@ class Ollama:
             raise ModelError("the model's answer is not JSON") from e
         if not isinstance(out, dict):
             raise ModelError("the model's answer is not an object")
+        return out
+
+    def embed(self, texts: list[str], kind: str) -> list[list[float]]:
+        """One vector of length 1 for each text. `kind` is "query" or "document"."""
+        body = {"model": self.embedder, "input": [f"search_{kind}: {t}" for t in texts]}
+        try:
+            r = httpx.post(f"{self.url}/api/embed", json=body, timeout=self.timeout)
+            r.raise_for_status()
+            out = r.json()["embeddings"]
+            if len(out) != len(texts):
+                raise ValueError("wrong number of vectors")
+        except (httpx.HTTPError, KeyError, ValueError) as e:
+            raise ModelError(f"the embedding model failed ({type(e).__name__})") from e
         return out

@@ -3,6 +3,7 @@ import os
 import pytest
 
 from accounts import crm, ingest
+from accounts.topics import TOPICS
 
 CRM = [
     {"account_id": "A", "name": "Test Bakery", "domain": "testbakery.example",
@@ -51,19 +52,30 @@ def add(conn):
 
 
 class Script:
-    """A model that finds fixed statements for one topic and nothing for the others."""
+    """A model that finds fixed statements for one topic and nothing for the others.
+    A statement is (part of a sentence, value, how), and how is {} or what it says otherwise."""
 
-    def __init__(self, topic, *statements, words=("seats", "users", "year", "sign")):
-        self.topic, self.statements, self.words, self.seen = topic, statements, list(words), []
+    def __init__(self, topic, *statements, words=("seats", "users", "year", "sign"), junk=None):
+        self.topic, self.statements, self.words, self.junk = topic, statements, list(words), junk
+        self.seen = []
+
+    def embed(self, texts, kind):
+        """Texts are close if they share these letters. Enough to tell sentences apart."""
+        out = [[t.lower().count(c) + 0.01 for c in "seatbudgn"] for t in texts]
+        return [[x / sum(y * y for y in v) ** 0.5 for x in v] for v in out]
 
     def ask(self, system, user, schema, limit=0):
-        from accounts.topics import TOPICS
-
-        if "words" in schema["properties"]:
+        fields = schema["properties"]
+        if "words" in fields:
             self.now = TOPICS[self.topic] in user
-            return {"words": self.words if self.now else ["zzz"]}
-        self.seen.append(user)
-        answer = self.statements
-        return answer[0] if answer and not isinstance(answer[0], tuple) else {"statements": [
-            dict(zip(("message", "quote", "value", "kind"), (*s, "now")[:4], strict=True))
-            for s in answer]}  # fmt: skip
+            return {"words": self.words if self.now else ["zzz"], "sentences": []}
+        if "about" in fields:
+            self.seen.append(user)
+            if self.junk is not None:
+                return self.junk
+            return {"about": self.topic if self._said(user) else "nothing"}
+        value, how = (*self._said(user), {})[:2]
+        return {"value": value, "guess": False, "other_customer": False, "over": False} | how
+
+    def _said(self, text):
+        return next((s[1:] for s in self.statements if s[0] in text), ())
