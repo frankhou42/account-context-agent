@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Writes sourced account briefs from messages and updates the CRM only after a person approves"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["fastapi>=0.115", "httpx>=0.28", "psycopg[binary]>=3.2", "uvicorn>=0.32"]
+dependencies = ["fastapi>=0.115", "httpx>=0.28", "psycopg[binary,pool]>=3.2", "uvicorn>=0.32"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.9"]

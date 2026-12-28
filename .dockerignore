@@ -1,0 +1,9 @@
+.git
+.venv
+out
+results
+data
+e2e
+**/node_modules
+web/dist
+**/__pycache__
