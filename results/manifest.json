@@ -1,0 +1,17 @@
+{
+  "started": "2026-12-28T09:34:42+00:00",
+  "split": "heldout",
+  "accounts": 12,
+  "repeats": 1,
+  "commit": "032329f81454612d5a7b22073f912e40559facb6",
+  "uncommitted_changes": false,
+  "command": "python scripts/compare.py --out results",
+  "model": "gemma3:4b",
+  "model_digest": "a2af6cc3eb7fa8be8504abaf9b04e88f17a119ec3f04a3addf55f92841195f5a",
+  "ollama": "0.40.21",
+  "messages_linked_right": 482,
+  "messages": 482,
+  "machine": "Darwin arm64",
+  "python": "3.13.5",
+  "finished": "2026-12-28T10:06:37+00:00"
+}
