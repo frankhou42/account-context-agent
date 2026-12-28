@@ -21,9 +21,14 @@ def _object(**fields) -> dict:
 
 
 SEARCH = _object(words={"type": "array", "items": TEXT, "minItems": 3, "maxItems": 12})
-SEARCH_SYSTEM = """You search the messages of one customer with a word search. You are told what
-to find out. Give 6 to 12 single words that a message about it would probably contain, with
-different words that people use for the same thing. Answer with JSON."""
+CONTEXT = """We sell a software tool to companies. The messages are notes of our sales calls,
+support tickets from the customer, and our own team chat."""
+SEARCH_SYSTEM = (
+    CONTEXT
+    + """ You search the messages of one customer with a word search. You are
+told what to find out. Give 8 to 12 single words that a sentence about it could contain. Think of
+how people would say it in a sentence, and include verbs and everyday words. Answer with JSON."""
+)
 
 READ = _object(
     statements={
@@ -32,24 +37,29 @@ READ = _object(
             message=TEXT,
             quote=TEXT,
             value=TEXT,
-            kind={"type": "string", "enum": ["fact", "no longer true", "guess", "other company"]},
+            kind={"type": "string", "enum": ["now", "before", "guess", "someone else"]},
         ),
     }
 )
-READ_SYSTEM = """You read messages about the customer {name} and list every statement about one
-topic. Topic: {topic}.
+READ_SYSTEM = (
+    CONTEXT
+    + """ You read messages about the customer {name} and answer one question:
+{topic}?
 
-For each statement give:
+List every statement that answers the question:
 - message: the ID of the message, such as MSG-0001
 - quote: the sentence, copied exactly from the message
-- value: only the value itself, as it is written in the quote
-- kind: "fact" if the customer says it is so. "no longer true" if the message says this value was
-  replaced or solved. "guess" if our own colleague only guesses or wishes. "other company" if it is
-  about another customer or about us.
+- value: only the answer itself, as it is written in the quote{extra}
+- kind: "now" if this is what the customer wants or says. "before" if the same sentence says that
+  this value was replaced or is solved. "guess" if one of us only guesses or wishes.
+  "someone else" if the sentence is about a different customer than {name}, or about ourselves.
 
-One sentence can hold an old and a new value; list both. Most messages say nothing about the
-topic; leave them out. If no message does, the list is empty. Never invent anything.
+Rules:
+- One sentence can name an old and a new value. List both, the old one as "before".
+- Most messages don't answer the question. Leave them out, whatever else they say.
+- If no message answers it, the list is empty. Never invent anything.
 Answer with JSON."""
+)
 
 
 def search(conn: Connection, account_id: str, words: list[str]) -> list[dict]:
@@ -87,7 +97,7 @@ def check(topic: str, item, shown: dict[str, dict]) -> tuple[dict | None, str]:
     value = parse(topic, item["value"], m["date"])
     if value is None or not is_in(topic, value, item["quote"], m["date"]):
         return None, "the value is not in the quote"
-    if item["kind"] != "fact":
+    if item["kind"] != "now":
         return None, item["kind"]
     return {"value": value, "quote": item["quote"].strip(), "message": m["id"],
             "date": m["date"].isoformat(), "by": m["contact"] or m["author"]}, ""  # fmt: skip
@@ -120,7 +130,7 @@ def one_topic(conn: Connection, model, account: dict, topic: str) -> tuple[dict,
     for _ in range(ROUNDS):
         ask = f"Find out: {TOPICS[topic]}."
         if words:
-            ask += f" These words found nothing useful, so choose others: {', '.join(words)}."
+            ask += f" You tried these words without success, so give others: {', '.join(words)}."
         chosen = model.ask(SEARCH_SYSTEM, ask, SEARCH, 200).get("words")
         if not isinstance(chosen, list):
             raise ModelError("the model gave no search words")
@@ -129,7 +139,8 @@ def one_topic(conn: Connection, model, account: dict, topic: str) -> tuple[dict,
         shown |= {m["id"]: m for m in found}
         if not found:
             continue
-        system = READ_SYSTEM.format(name=account["name"], topic=TOPICS[topic])
+        extra = ", or for this question: commit or omitted" if topic == "forecast" else ""
+        system = READ_SYSTEM.format(name=account["name"], topic=TOPICS[topic], extra=extra)
         items = model.ask(system, lines(found), READ).get("statements")
         if not isinstance(items, list):
             raise ModelError("the model gave no list of statements")

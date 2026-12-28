@@ -83,7 +83,7 @@ def test_a_contradiction_is_shown_and_not_decided(conn, add):
     (("M1", "", "90"), "quote is not in the message"),
     (("M1", "We need 90 seats", "many"), "value is not in the quote"),
     (("M1", "We need 90 seats", "90", "guess"), "guess"),
-    (("M1", "We need 90 seats", "90", "other company"), "other company"),
+    (("M1", "We need 90 seats", "90", "someone else"), "someone else"),
 ])  # fmt: skip
 def test_unsupported_statements_never_reach_the_brief(conn, add, statement, why):
     add("M1", "We need 90 seats")
@@ -96,7 +96,7 @@ def test_unsupported_statements_never_reach_the_brief(conn, add, statement, why)
 @pytest.mark.parametrize("junk", [
     {}, {"statements": None}, {"statements": "none"}, {"statements": ["x", None, 5]},
     {"statements": [{"message": "M1"}]},
-    {"statements": [{"message": "M1", "quote": 9, "value": 90, "kind": "fact"}]},
+    {"statements": [{"message": "M1", "quote": 9, "value": 90, "kind": "now"}]},
 ])  # fmt: skip
 def test_junk_from_the_model_claims_nothing(conn, add, junk):
     add("M1", "We need 90 seats")
@@ -123,7 +123,9 @@ def test_a_model_that_is_down_is_not_missing_evidence(conn):
     ("close_date", "December 20", "2026-12-20"), ("close_date", "February 30", None),
     ("close_date", "2027-02-03", "2027-02-03"), ("region", "the EU", "EU"),
     ("blocker", "The audit log.", "audit log"), ("forecast", "Commit", "commit"),
-    ("forecast", "sure", None), ("competitor", "null", None), ("seats", None, None),
+    ("forecast", "sure", None), ("competitor", "null", None), ("competitor", "$96,000", None),
+    ("decision_maker", "Ana", None), ("decision_maker", "Ana Lee", "Ana Lee"),
+    ("seats", None, None),
 ])  # fmt: skip
 def test_parse(topic, text, want):
     assert parse(topic, text, date(2026, 10, 1)) == want

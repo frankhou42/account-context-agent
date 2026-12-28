@@ -65,5 +65,5 @@ class Script:
         self.seen.append(user)
         answer = self.statements
         return answer[0] if answer and not isinstance(answer[0], tuple) else {"statements": [
-            dict(zip(("message", "quote", "value", "kind"), (*s, "fact")[:4], strict=True))
+            dict(zip(("message", "quote", "value", "kind"), (*s, "now")[:4], strict=True))
             for s in answer]}  # fmt: skip

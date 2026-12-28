@@ -4,15 +4,15 @@ import re
 from datetime import date
 
 TOPICS = {
-    "seats": "how many seats (users, licenses) this customer wants",
-    "budget": "how much money per year this customer can spend",
-    "decision_maker": "the full name of the person who makes the final decision",
-    "competitor": "the name of the other vendor that this customer is considering",
-    "close_date": "the day on which this customer wants to sign, such as March 3",
-    "blocker": "the one thing that must be solved before this customer can sign",
-    "region": "the country or region where this customer's data must be stored",
-    "forecast": "'commit' if the customer said yes and the contract is under way, 'omitted' if"
-    " the project is stopped or on hold. An ordinary conversation is neither",
+    "seats": "how many seats, users or licenses the customer wants to buy (a number)",
+    "budget": "how much money per year the customer can spend on our tool (an amount in dollars)",
+    "decision_maker": "who at the customer makes the final decision to buy (a person's full name)",
+    "competitor": "which other vendor or product the customer considers (its name)",
+    "close_date": "on which day the customer wants to sign the contract (a date such as March 3)",
+    "blocker": "which open problem or missing feature must be solved before the customer signs",
+    "region": "in which country or region the customer's data must be stored or hosted",
+    "forecast": "whether the deal is decided: 'commit' if the customer said yes and the contract is"
+    " being signed, 'omitted' if the customer stopped the project or put it on hold",
 }
 LABELS = {
     "seats": "Seats", "budget": "Budget per year", "decision_maker": "Decision maker",
@@ -20,6 +20,9 @@ LABELS = {
     "region": "Data region", "forecast": "Forecast",
 }  # fmt: skip
 FORECASTS = ("best case", "commit", "omitted")
+# A name has capital letters and no digits. A person has a first and a last name.
+NAME = {"decision_maker": r"[^\W\d_a-z][^\d]*( [^\W\d_a-z][^\d ]*)+",
+        "competitor": r"[^\W\d_a-z][^\d]*"}  # fmt: skip
 MONTHS = ("january february march april may june july august september october november"
           " december").split()  # fmt: skip
 
@@ -37,6 +40,8 @@ def parse(topic: str, text, said: date | None = None) -> str | None:
         return text.lower() if text.lower() in FORECASTS else None
     text = re.sub(r"^the ", "", text.strip(" .\"'"), flags=re.I)
     if not text or len(text) > 60 or text.lower() in ("none", "null", "unknown", "n/a"):
+        return None
+    if topic in ("decision_maker", "competitor") and not re.fullmatch(NAME[topic], text):
         return None
     return text.lower() if topic == "blocker" else text
 
